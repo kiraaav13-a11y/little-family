@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff0f5"><title>Little Family ♡</title>
+<style>
+:root{--pink:#ef9fbd;--deep:#a9577b;--cream:#fffaf6;--ink:#594b53;--mint:#dff1e8;--lilac:#eee7fa}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#fff1f6,#fffaf2 55%,#edf7f1);color:var(--ink);font:15px system-ui,-apple-system,sans-serif;min-height:100vh}
+header{padding:22px 18px 14px;max-width:760px;margin:auto}h1{font-size:29px;margin:0;color:#a9577b;letter-spacing:-1px}header p{margin:3px 0;color:#9b8490;font-size:13px}
+main{max-width:760px;margin:auto;padding:0 14px 100px}.panel{background:#ffffffd9;border:1px solid #f5dce7;border-radius:22px;padding:17px;margin:12px 0;box-shadow:0 7px 25px #9f6b8010}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#fff5f8;border-radius:15px;padding:10px;text-align:center}.stat b{display:block;font-size:18px;color:#a9577b}.stat small{color:#9a8790}
+h2{font-size:18px;margin:0 0 12px;color:#8f5871}h3{font-size:15px;margin:0 0 5px}
+button,input,select{font:inherit}button{border:0;border-radius:14px;padding:11px 14px;background:#f4d5e2;color:#78465d;font-weight:650;cursor:pointer}button.primary{background:#d98eae;color:white}button.soft{background:#e8f3ec;color:#527666}button:active{transform:scale(.98)}.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.actions button{min-height:48px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{color:#9b8b92;font-size:13px}.big{font-size:35px}.pill{background:#f8edf2;padding:5px 9px;border-radius:99px;font-size:12px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fffaf4ed;backdrop-filter:blur(12px);border-top:1px solid #f1dce5;display:flex;justify-content:center;gap:3px;padding:8px 5px calc(8px + env(safe-area-inset-bottom));z-index:5}nav button{background:transparent;padding:9px 10px;font-size:12px;flex:1;max-width:120px}nav button.active{background:#f7dce7;color:#9a5272}
+.view{display:none}.view.active{display:block}.person{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f5e8ed}.avatar{width:48px;height:48px;border-radius:17px;background:#fce5ee;display:grid;place-items:center;font-size:26px}
+input,select{width:100%;border:1px solid #eed9e2;border-radius:12px;padding:12px;background:white;color:var(--ink);margin:6px 0 12px}.field label{font-size:13px;color:#917b86}.notice{background:#fff6e9;border-radius:14px;padding:12px;font-size:13px;color:#8b7256}
+#setup{max-width:480px;margin:30px auto;padding:18px}.hidden{display:none!important}.log{padding:9px 0;border-bottom:1px solid #f6eaf0;font-size:13px}
+@media(min-width:600px){.actions{grid-template-columns:repeat(3,1fr)}}
+</style></head>
+<body>
+<header><div class="row"><div><h1>Little Family <span style="font-size:18px">♡</span></h1><p>Маленький мир, большая история</p></div><span class="pill" id="weather">☀️ Ясно</span></div></header>
+<section id="setup" class="panel">
+<h2>Создадим вашу семью?</h2><div class="field"><label>Название семьи</label><input id="familyName" maxlength="24" placeholder="Например, Пирсы"></div>
+<div class="field"><label>Имя взрослого персонажа</label><input id="adultName" maxlength="20" placeholder="Имя"></div>
+<div class="field"><label>Город</label><select id="city"><option>Розовый берег</option><option>Солнечная долина</option><option>Зелёный холм</option></select></div>
+<button class="primary" style="width:100%" onclick="startGame()">Создать семью ♡</button>
+</section>
+<main id="game" class="hidden">
+<div class="stats">
+<div class="stat"><small>День</small><b id="day">1</b></div><div class="stat"><small>Сезон</small><b id="season">🌸 Весна</b></div><div class="stat"><small>Бюджет</small><b id="money">₽ 5 000</b></div>
+</div>
+<section class="view active" id="home">
+<div class="panel"><div class="row"><div><h2 id="familyTitle">Дом семьи</h2><div class="muted" id="cityName"></div></div><span class="big">🏡</span></div><div id="familyMembers"></div></div>
+<div class="panel"><h2>Чем займёмся сегодня?</h2><div class="actions">
+<button onclick="act('Устроили семейный завтрак 🥞',-120,8)">🥞 Завтрак</button><button onclick="act('Провели время в парке 🌳',-80,12)">🌳 Парк</button><button onclick="act('Сходили в кафе 🍰',-260,14)">🍰 Кафе</button><button onclick="act('Посмотрели семейный фильм 🎬',-150,10)">🎬 Кино дома</button><button onclick="act('Купили милую вещицу 🛍️',-300,5)">🛍️ Покупки</button><button onclick="act('Отдохнули и восстановили силы 🧸',0,18)">🧸 Отдых</button>
+</div></div>
+<div class="panel"><div class="row"><h2>Домашний уют</h2><span>✨ <b id="comfort">50</b>/100</span></div><button class="soft" onclick="decorate()">🌷 Добавить декор · ₽ 250</button></div>
+</section>
+<section class="view" id="family"><div class="panel"><h2>Моя семья</h2><div id="people"></div><button class="primary" onclick="addChild()">＋ Добавить ребёнка</button> <button class="soft" onclick="addPet()">＋ Завести питомца</button></div><div class="panel"><h2>Семейная жизнь</h2><p class="muted">У каждого персонажа своя история, потребности и взросление. Продолжайте проводить время вместе!</p><div id="familyLog"></div></div></section>
+<section class="view" id="city"><div class="panel"><h2>Город</h2><p class="muted">Выберите место для прогулки.</p><div class="actions"><button onclick="act('Погуляли на детской площадке 🛝',-40,10)">🛝 Площадка</button><button onclick="act('Побывали в парке аттракционов 🎡',-350,18)">🎡 Аттракционы</button><button onclick="act('Сходили в торговый центр 🛒',-220,9)">🛒 ТЦ</button><button onclick="act('Посетили кинотеатр 🍿',-300,13)">🍿 Кинотеатр</button><button onclick="act('Поели мороженое у фонтана 🍦',-90,12)">🍦 Фонтан</button><button onclick="travel()">🚆 Поехать в другой город</button></div></div><div class="panel"><h2>Погода</h2><div id="weatherInfo">Сегодня прекрасный день для прогулки!</div></div></section>
+<section class="view" id="friends"><div class="panel"><h2>Друзья онлайн 💌</h2><p>В будущем здесь будут приглашения, совместные прогулки и общий мир.</p><div class="notice">Пока это демонстрационный экран. Код ниже — локальный код-приглашение, он ещё не подключён к настоящему серверу и не добавляет другого игрока.</div><p class="muted">Ваш код семьи</p><div class="row"><b id="inviteCode" style="font-size:23px;letter-spacing:3px">LF-0000</b><button onclick="copyCode()">Скопировать</button></div><input id="friendCode" placeholder="Код подруги (позже)"><button class="soft" onclick="alert('Приём приглашений появится после подключения онлайн-сервера 💗')">Добавить подругу</button></div></section>
+<section class="view" id="diary"><div class="panel"><h2>Дневник семьи 📖</h2><div id="journal"></div><button class="soft" onclick="nextDay()">🌙 Завершить день</button></div><div class="panel"><h2>Сохранение</h2><p class="muted">Прогресс сохраняется на этом устройстве автоматически.</p><button onclick="resetGame()">Начать новую семью</button></div></section>
+</main>
+<nav id="nav" class="hidden"><button class="active" onclick="show('home',this)">🏡<br>Дом</button><button onclick="show('family',this)">👨‍👩‍👧<br>Семья</button><button onclick="show('city',this)">🌳<br>Город</button><button onclick="show('friends',this)">💌<br>Друзья</button><button onclick="show('diary',this)">📖<br>Дневник</button></nav>
+<script>
+const KEY='littleFamilySaveV1';let s=null;
+function fresh(){return {family:'Моя семья',adult:'Алекс',city:'Розовый берег',day:1,money:5000,comfort:50,people:[],pets:[],log:['Добро пожаловать в Little Family! ♡'],weather:0,code:'LF-'+Math.random().toString(36).slice(2,6).toUpperCase()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(s));render()}
+function startGame(){s=fresh();s.family=document.getElementById('familyName').value.trim()||'Моя семья';s.adult=document.getElementById('adultName').value.trim()||'Алекс';s.city=document.getElementById('city').value;s.people.push({name:s.adult,role:'Взрослый',emoji:'🧑',age:28});save();document.getElementById('setup').classList.add('hidden');document.getElementById('game').classList.remove('hidden');document.getElementById('nav').classList.remove('hidden')}
+function load(){try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(s){document.getElementById('setup').classList.add('hidden');document.getElementById('game').classList.remove('hidden');document.getElementById('nav').classList.remove('hidden');render()}}
+function show(id,btn){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active')}
+function act(msg,cost,joy){if(s.money+cost<0){alert('Пока не хватает денег!');return}s.money+=cost;s.comfort=Math.min(100,s.comfort+Math.floor(joy/3));s.log.unshift('День '+s.day+': '+msg);s.log=s.log.slice(0,30);save()}
+function decorate(){if(s.money<250){alert('Не хватает денег');return}s.money-=250;s.comfort=Math.min(100,s.comfort+12);s.log.unshift('День '+s.day+': украсили дом 🌷');save()}
+function addChild(){let n=prompt('Как зовут ребёнка?');if(!n)return;s.people.push({name:n,role:'Ребёнок',emoji:'🧒',age:4});s.log.unshift('В семье появился '+n+'! 💗');save()}
+function addPet(){if(s.pets.length>=4){alert('Пока в доме максимум четыре питомца');return}let n=prompt('Имя питомца?');if(!n)return;let t=prompt('Кто это? Кошка, собака, кролик…')||'Питомец';s.pets.push({name:n,type:t});s.log.unshift('В доме появился питомец '+n+' 🐾');save()}
+function travel(){if(s.money<700){alert('Для поездки нужно ₽ 700');return}s.money-=700;s.log.unshift('День '+s.day+': отправились в небольшое путешествие 🚆');s.comfort=Math.min(100,s.comfort+15);save()}
+function nextDay(){s.day++;s.money+=120;if(s.day%33===1)s.log.unshift('Сменился сезон! 🌦️');s.weather=(s.weather+1)%4;s.log.unshift('Начался новый день. Семейный доход: ₽ 120');save()}
+function season(){return ['🌸 Весна','☀️ Лето','🍂 Осень','❄️ Зима'][Math.floor((s.day-1)/33)%4]}
+function render(){if(!s)return;document.getElementById('day').textContent=s.day;document.getElementById('season').textContent=season();document.getElementById('money').textContent='₽ '+s.money.toLocaleString('ru-RU');document.getElementById('familyTitle').textContent=s.family;document.getElementById('cityName').textContent='📍 '+s.city;document.getElementById('comfort').textContent=s.comfort;document.getElementById('inviteCode').textContent=s.code;document.getElementById('weather').textContent=['☀️ Ясно','🌤️ Переменная облачность','🌧️ Дождь','🌈 После дождя'][s.weather];document.getElementById('weatherInfo').textContent=['Солнечно и тепло.','Лёгкие облака, приятная погода.','Дождик — самое время остаться дома.','Свежо и красиво после дождя.'][s.weather];let m=s.people.map(p=>'<div class="person"><div class="avatar">'+p.emoji+'</div><div><b>'+esc(p.name)+'</b><div class="muted">'+p.role+' · '+p.age+' лет</div></div></div>').join('')+s.pets.map(p=>'<div class="person"><div class="avatar">🐾</div><div><b>'+esc(p.name)+'</b><div class="muted">'+esc(p.type)+'</div></div></div>').join('');document.getElementById('familyMembers').innerHTML=m;document.getElementById('people').innerHTML=m;document.getElementById('familyLog').innerHTML=s.log.slice(0,5).map(x=>'<div class="log">'+esc(x)+'</div>').join('');document.getElementById('journal').innerHTML=s.log.map(x=>'<div class="log">'+esc(x)+'</div>').join('')}
+function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function copyCode(){navigator.clipboard?.writeText(s.code).then(()=>alert('Код скопирован!')).catch(()=>alert('Ваш код: '+s.code))}
+function resetGame(){if(confirm('Удалить сохранение и начать заново?')){localStorage.removeItem(KEY);location.reload()}}
+load();
+</script></body></html>
