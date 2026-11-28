@@ -17,7 +17,8 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fffaf4ed;backdrop-filter:
 input,select{width:100%;border:1px solid #eed9e2;border-radius:12px;padding:12px;background:white;color:var(--ink);margin:6px 0 12px}.field label{font-size:13px;color:#917b86}.notice{background:#fff6e9;border-radius:14px;padding:12px;font-size:13px;color:#8b7256}
 #setup{max-width:480px;margin:30px auto;padding:18px}.hidden{display:none!important}.log{padding:9px 0;border-bottom:1px solid #f6eaf0;font-size:13px}
 @media(min-width:600px){.actions{grid-template-columns:repeat(3,1fr)}}
-</style></head>
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
 <body>
 <header><div class="row"><div><h1>Little Family <span style="font-size:18px">♡</span></h1><p>Маленький мир, большая история</p></div><span class="pill" id="weather">☀️ Ясно</span></div></header>
 <section id="setup" class="panel">
@@ -39,14 +40,24 @@ input,select{width:100%;border:1px solid #eed9e2;border-radius:12px;padding:12px
 </section>
 <section class="view" id="family"><div class="panel"><h2>Моя семья</h2><div id="people"></div><button class="primary" onclick="addChild()">＋ Добавить ребёнка</button> <button class="soft" onclick="addPet()">＋ Завести питомца</button></div><div class="panel"><h2>Семейная жизнь</h2><p class="muted">У каждого персонажа своя история, потребности и взросление. Продолжайте проводить время вместе!</p><div id="familyLog"></div></div></section>
 <section class="view" id="city"><div class="panel"><h2>Город</h2><p class="muted">Выберите место для прогулки.</p><div class="actions"><button onclick="act('Погуляли на детской площадке 🛝',-40,10)">🛝 Площадка</button><button onclick="act('Побывали в парке аттракционов 🎡',-350,18)">🎡 Аттракционы</button><button onclick="act('Сходили в торговый центр 🛒',-220,9)">🛒 ТЦ</button><button onclick="act('Посетили кинотеатр 🍿',-300,13)">🍿 Кинотеатр</button><button onclick="act('Поели мороженое у фонтана 🍦',-90,12)">🍦 Фонтан</button><button onclick="travel()">🚆 Поехать в другой город</button></div></div><div class="panel"><h2>Погода</h2><div id="weatherInfo">Сегодня прекрасный день для прогулки!</div></div></section>
-<section class="view" id="friends"><div class="panel"><h2>Друзья онлайн 💌</h2><p>В будущем здесь будут приглашения, совместные прогулки и общий мир.</p><div class="notice">Пока это демонстрационный экран. Код ниже — локальный код-приглашение, он ещё не подключён к настоящему серверу и не добавляет другого игрока.</div><p class="muted">Ваш код семьи</p><div class="row"><b id="inviteCode" style="font-size:23px;letter-spacing:3px">LF-0000</b><button onclick="copyCode()">Скопировать</button></div><input id="friendCode" placeholder="Код подруги (позже)"><button class="soft" onclick="alert('Приём приглашений появится после подключения онлайн-сервера 💗')">Добавить подругу</button></div></section>
+<section class="view" id="friends">
+<div class="panel"><h2>Друзья онлайн 💌</h2><p class="muted">У каждого игрока своя семья и бюджет. Подключитесь к одной комнате, чтобы видеть друг друга и переписываться.</p>
+<div class="field"><label>Supabase Project URL</label><input id="sbUrl" placeholder="https://....supabase.co" autocomplete="off"></div>
+<div class="field"><label>Supabase anon / publishable key</label><input id="sbKey" placeholder="Публичный ключ проекта" autocomplete="off"></div>
+<button class="primary" style="width:100%" onclick="saveOnlineConfig()">Сохранить подключение</button>
+<div class="notice" style="margin-top:10px">Нужен бесплатный проект Supabase. Используй только Project URL и anon/publishable key. Никогда не вставляй service_role key.</div></div>
+<div class="panel"><h2>Твоя комната</h2><div class="row"><b id="inviteCode" style="font-size:23px;letter-spacing:3px">LF-000000</b><button onclick="copyCode()">Скопировать</button></div><button class="primary" onclick="createOnlineRoom()">Создать комнату</button>
+<div class="field" style="margin-top:14px"><label>Код комнаты подруги</label><input id="friendCode" placeholder="LF-XXXXXXXX"></div><button class="soft" onclick="joinOnlineRoom()">Войти в комнату</button><div id="onlineStatus" class="muted" style="margin-top:10px">Не подключено</div></div>
+<div class="panel"><h2>Игроки в комнате <span class="pill" id="onlineCount">0</span></h2><div id="onlinePlayers" class="muted">Пока никого нет</div></div>
+<div class="panel"><h2>Общий чат</h2><div id="chatMessages" style="max-height:180px;overflow:auto;margin-bottom:8px"></div><div class="row"><input id="chatInput" placeholder="Написать сообщение…" style="margin:0"><button onclick="sendChat()">➤</button></div></div>
+</section>
 <section class="view" id="diary"><div class="panel"><h2>Дневник семьи 📖</h2><div id="journal"></div><button class="soft" onclick="nextDay()">🌙 Завершить день</button></div><div class="panel"><h2>Сохранение</h2><p class="muted">Прогресс сохраняется на этом устройстве автоматически.</p><button onclick="resetGame()">Начать новую семью</button></div></section>
 </main>
 <nav id="nav" class="hidden"><button class="active" onclick="show('home',this)">🏡<br>Дом</button><button onclick="show('family',this)">👨‍👩‍👧<br>Семья</button><button onclick="show('city',this)">🌳<br>Город</button><button onclick="show('friends',this)">💌<br>Друзья</button><button onclick="show('diary',this)">📖<br>Дневник</button></nav>
 <script>
 const KEY='littleFamilySaveV1';let s=null;
 function fresh(){return {family:'Моя семья',adult:'Алекс',city:'Розовый берег',day:1,money:5000,comfort:50,people:[],pets:[],log:['Добро пожаловать в Little Family! ♡'],weather:0,code:'LF-'+Math.random().toString(36).slice(2,6).toUpperCase()}}
-function save(){localStorage.setItem(KEY,JSON.stringify(s));render()}
+function save(){localStorage.setItem(KEY,JSON.stringify(s));render();publishProfile()}
 function startGame(){s=fresh();s.family=document.getElementById('familyName').value.trim()||'Моя семья';s.adult=document.getElementById('adultName').value.trim()||'Алекс';s.city=document.getElementById('city').value;s.people.push({name:s.adult,role:'Взрослый',emoji:'🧑',age:28});save();document.getElementById('setup').classList.add('hidden');document.getElementById('game').classList.remove('hidden');document.getElementById('nav').classList.remove('hidden')}
 function load(){try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(s){document.getElementById('setup').classList.add('hidden');document.getElementById('game').classList.remove('hidden');document.getElementById('nav').classList.remove('hidden');render()}}
 function show(id,btn){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active')}
@@ -61,5 +72,24 @@ function render(){if(!s)return;document.getElementById('day').textContent=s.day;
 function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function copyCode(){navigator.clipboard?.writeText(s.code).then(()=>alert('Код скопирован!')).catch(()=>alert('Ваш код: '+s.code))}
 function resetGame(){if(confirm('Удалить сохранение и начать заново?')){localStorage.removeItem(KEY);location.reload()}}
+
+let onlineClient=null, onlineChannel=null, onlineProfiles={}, onlineMessages=[], onlineReady=false;
+const PLAYER_ID='lf-player-'+(localStorage.getItem('lfPlayerId')||(()=>{let x=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('lfPlayerId',x);return x})());
+function saveOnlineConfig(){const url=document.getElementById('sbUrl').value.trim(),key=document.getElementById('sbKey').value.trim();if(!url||!key){alert('Вставь Project URL и anon/publishable key.');return}localStorage.setItem('lfSupabaseUrl',url);localStorage.setItem('lfSupabaseKey',key);document.getElementById('onlineStatus').textContent='Настройки сохранены. Создай комнату или введи код.';if(s)connectOnline(s.code)}
+function connectOnline(code){const url=localStorage.getItem('lfSupabaseUrl'),key=localStorage.getItem('lfSupabaseKey');if(!url||!key){document.getElementById('onlineStatus').textContent='Сначала добавь настройки Supabase.';return}if(!window.supabase){document.getElementById('onlineStatus').textContent='Не удалось загрузить библиотеку подключения.';return}
+try{if(onlineChannel){onlineClient.removeChannel(onlineChannel);onlineChannel=null}onlineClient=window.supabase.createClient(url,key);onlineReady=false;onlineProfiles={};onlineChannel=onlineClient.channel('little-family-'+code,{config:{broadcast:{self:false},presence:{key:PLAYER_ID}}});
+onlineChannel.on('presence',{event:'sync'},()=>{const state=onlineChannel.presenceState();onlineProfiles={};Object.keys(state).forEach(k=>{const p=state[k]?.[0];if(p)onlineProfiles[k]=p});renderOnlinePlayers()});
+onlineChannel.on('broadcast',{event:'profile'},({payload})=>{if(payload&&payload.id!==PLAYER_ID){onlineProfiles[payload.id]=payload;renderOnlinePlayers()}});
+onlineChannel.on('broadcast',{event:'chat'},({payload})=>{if(payload){onlineMessages.push(payload);onlineMessages=onlineMessages.slice(-30);renderChat()}});
+onlineChannel.subscribe(async status=>{if(status==='SUBSCRIBED'){onlineReady=true;await onlineChannel.track({id:PLAYER_ID,name:s.family,city:s.city,people:s.people.length,pets:s.pets.length,day:s.day});publishProfile();document.getElementById('onlineStatus').textContent='🟢 Подключено к комнате '+code;document.getElementById('inviteCode').textContent=code;}});
+}catch(e){document.getElementById('onlineStatus').textContent='Ошибка подключения: '+e.message}}
+function publishProfile(){if(!onlineReady||!onlineChannel||!s)return;const profile={id:PLAYER_ID,name:s.family,city:s.city,people:s.people.length,pets:s.pets.length,day:s.day};onlineChannel.track({...profile});onlineChannel.send({type:'broadcast',event:'profile',payload:profile})}
+function createOnlineRoom(){s.code='LF-'+Math.random().toString(36).slice(2,10).toUpperCase();localStorage.setItem(KEY,JSON.stringify(s));document.getElementById('inviteCode').textContent=s.code;connectOnline(s.code)}
+function joinOnlineRoom(){const code=document.getElementById('friendCode').value.trim().toUpperCase();if(!/^LF-[A-Z0-9]{6,12}$/.test(code)){alert('Проверь код комнаты. Он должен начинаться с LF-.');return}s.code=code;localStorage.setItem(KEY,JSON.stringify(s));document.getElementById('inviteCode').textContent=code;connectOnline(code)}
+function renderOnlinePlayers(){const list=Object.values(onlineProfiles);document.getElementById('onlineCount').textContent=list.length;document.getElementById('onlinePlayers').innerHTML=list.length?list.map(p=>'<div class="person"><div class="avatar">🏡</div><div><b>'+esc(p.name||'Семья')+'</b><div class="muted">'+esc(p.city||'Город')+' · '+(p.people||0)+' членов семьи · день '+(p.day||1)+'</div></div><span class="pill">онлайн</span></div>').join(''):'Пока никого нет — отправь подруге код комнаты.'}
+function renderChat(){document.getElementById('chatMessages').innerHTML=onlineMessages.map(m=>'<div class="log"><b>'+esc(m.name)+':</b> '+esc(m.text)+'</div>').join('');const el=document.getElementById('chatMessages');el.scrollTop=el.scrollHeight}
+function sendChat(){const input=document.getElementById('chatInput'),msg=input.value.trim();if(!msg)return;if(!onlineReady){alert('Сначала подключись к комнате.');return}onlineChannel.send({type:'broadcast',event:'chat',payload:{name:s.family,text:msg.slice(0,300),at:Date.now()}});onlineMessages.push({name:'Вы',text:msg});onlineMessages=onlineMessages.slice(-30);renderChat();input.value=''}
+
 load();
+setTimeout(()=>{const u=localStorage.getItem('lfSupabaseUrl'),k=localStorage.getItem('lfSupabaseKey');if(u)document.getElementById('sbUrl').value=u;if(k)document.getElementById('sbKey').value=k;if(s)document.getElementById('inviteCode').textContent=s.code},0);
 </script></body></html>
