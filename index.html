@@ -55,7 +55,12 @@ input,select{width:100%;border:1px solid #eed9e2;border-radius:12px;padding:12px
 </main>
 <nav id="nav" class="hidden"><button class="active" onclick="show('home',this)">🏡<br>Дом</button><button onclick="show('family',this)">👨‍👩‍👧<br>Семья</button><button onclick="show('city',this)">🌳<br>Город</button><button onclick="show('friends',this)">💌<br>Друзья</button><button onclick="show('diary',this)">📖<br>Дневник</button></nav>
 <script>
+const SUPABASE_URL='https://omcilgbmnwrgvzzambni.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_p_xQETVkHaxSdbtfWPUXYQ_1z4yU41q';
 const KEY='littleFamilySaveV1';let s=null;
+// Preload the project's public client credentials on this device.
+localStorage.setItem('lfSupabaseUrl',SUPABASE_URL);
+localStorage.setItem('lfSupabaseKey',SUPABASE_PUBLISHABLE_KEY);
 function fresh(){return {family:'Моя семья',adult:'Алекс',city:'Розовый берег',day:1,money:5000,comfort:50,people:[],pets:[],log:['Добро пожаловать в Little Family! ♡'],weather:0,code:'LF-'+Math.random().toString(36).slice(2,6).toUpperCase()}}
 function save(){localStorage.setItem(KEY,JSON.stringify(s));render();publishProfile()}
 function startGame(){s=fresh();s.family=document.getElementById('familyName').value.trim()||'Моя семья';s.adult=document.getElementById('adultName').value.trim()||'Алекс';s.city=document.getElementById('city').value;s.people.push({name:s.adult,role:'Взрослый',emoji:'🧑',age:28});save();document.getElementById('setup').classList.add('hidden');document.getElementById('game').classList.remove('hidden');document.getElementById('nav').classList.remove('hidden')}
